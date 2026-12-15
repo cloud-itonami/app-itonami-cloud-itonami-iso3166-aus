@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-iso3166-aus
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.ausmarketentrycompliance.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-iso3166-aus")
+  (:iri-base "https://itonami.cloud/ns/aus-market-entry-compliance#")
+
+  (class :aus-market-entry-compliance/StatutoryRequirement
+    (:extends [:kotoba/Resource])
+    (:implements [:aus-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :aus-market-entry-compliance/entityId)
+    (:required [:aus-market-entry-compliance/entityId :aus-market-entry-compliance/statuteCode :aus-market-entry-compliance/requirementText :aus-market-entry-compliance/severity :aus-market-entry-compliance/sourceUrl :aus-market-entry-compliance/retrievedAt :aus-market-entry-compliance/isActive])
+    (:invariant "Every entry must cite a sourceUrl that was actually fetched and read on :statute/retrieved-at; no entry may exist without spec-basis.")
+    (:meaning "Source of truth for the statute catalog keyed by uppercase ISO3 code"))
+
+  (class :aus-market-entry-compliance/AbnVerificationRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:aus-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :aus-market-entry-compliance/entityId)
+    (:required [:aus-market-entry-compliance/entityId :aus-market-entry-compliance/abnNumber :aus-market-entry-compliance/verificationStatus :aus-market-entry-compliance/entityName :aus-market-entry-compliance/verifiedAt :aus-market-entry-compliance/isFlagged])
+    (:invariant "Facts are immutable once written; corrections must be appended as new facts with a supersession pointer.")
+    (:meaning "Canonical fact store for market-entry eligibility rules"))
+
+  (class :aus-market-entry-compliance/PresenceObligation
+    (:extends [:kotoba/Resource])
+    (:implements [:aus-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :aus-market-entry-compliance/entityId)
+    (:required [:aus-market-entry-compliance/entityId :aus-market-entry-compliance/obligationCode :aus-market-entry-compliance/description :aus-market-entry-compliance/isMandatory :aus-market-entry-compliance/severity :aus-market-entry-compliance/lastEvaluatedAt])
+    (:invariant "A decision cannot be recorded while any HARD flag (au-presence-missing, abn-unverified) remains unresolved.")
+    (:meaning "Decision engine that evaluates HARD and SOFT flags and produces APPROVED/REJECTED/CONDITIONAL outcomes"))
+
+  (class :aus-market-entry-compliance/RegionalCultureEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:aus-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :aus-market-entry-compliance/entityId)
+    (:required [:aus-market-entry-compliance/entityId :aus-market-entry-compliance/iso3Code :aus-market-entry-compliance/category :aus-market-entry-compliance/name :aus-market-entry-compliance/summary :aus-market-entry-compliance/sourceUrl :aus-market-entry-compliance/retrievedAt])
+    (:invariant "A phase may only transition to COMPLETED when all associated statutory requirements and presence obligations are satisfied.")
+    (:meaning "Tracks phase lifecycle transitions within the market-entry pipeline"))
+
+  (class :aus-market-entry-compliance/MarketEntryPhase
+    (:extends [:kotoba/Resource])
+    (:implements [:aus-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :aus-market-entry-compliance/entityId)
+    (:required [:aus-market-entry-compliance/entityId :aus-market-entry-compliance/phaseName :aus-market-entry-compliance/status :aus-market-entry-compliance/startedAt :aus-market-entry-compliance/completedAt :aus-market-entry-compliance/isBlocked])
+    (:invariant "All writes must be idempotent and carry a monotonically increasing transaction index to prevent replay corruption.")
+    (:meaning "Datomic-backed event-log store providing read/append semantics for all ontology objects"))
+
+  (class :aus-market-entry-compliance/ComplianceGovernorDecision
+    (:extends [:kotoba/Resource])
+    (:implements [:aus-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :aus-market-entry-compliance/entityId)
+    (:required [:aus-market-entry-compliance/entityId :aus-market-entry-compliance/decisionCode :aus-market-entry-compliance/rationale :aus-market-entry-compliance/decidedAt :aus-market-entry-compliance/isFinal :aus-market-entry-compliance/auditHash])
+    (:invariant "An item not present in culture.facts/catalog has no spec-basis and must never be fabricated into the ontology.")
+    (:meaning "Country-level regional-culture catalog source of truth mirroring statute.facts structure"))
+
+  (relation :aus-market-entry-compliance/statutoryRequirementAppliesToPhase
+    (:from :aus-market-entry-compliance/StatutoryRequirement)
+    (:to :aus-market-entry-compliance/MarketEntryPhase)
+    (:foreign-key :aus-market-entry-compliance/entityId))
+
+  (relation :aus-market-entry-compliance/abnVerificationSupportsPhase
+    (:from :aus-market-entry-compliance/AbnVerificationRecord)
+    (:to :aus-market-entry-compliance/MarketEntryPhase)
+    (:foreign-key :aus-market-entry-compliance/entityId))
+
+  (relation :aus-market-entry-compliance/presenceObligationGatesPhase
+    (:from :aus-market-entry-compliance/PresenceObligation)
+    (:to :aus-market-entry-compliance/MarketEntryPhase)
+    (:foreign-key :aus-market-entry-compliance/entityId))
+
+  (relation :aus-market-entry-compliance/governorDecisionResolvesPhase
+    (:from :aus-market-entry-compliance/ComplianceGovernorDecision)
+    (:to :aus-market-entry-compliance/MarketEntryPhase)
+    (:foreign-key :aus-market-entry-compliance/entityId))
+
+  (relation :aus-market-entry-compliance/cultureEntryInformsGovernor
+    (:from :aus-market-entry-compliance/RegionalCultureEntry)
+    (:to :aus-market-entry-compliance/ComplianceGovernorDecision)
+    (:foreign-key :aus-market-entry-compliance/entityId))
+
+  (action :aus-market-entry-compliance/verify-abn-against-abr
+    (:target :aus-market-entry-compliance/AbnVerificationRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Initiates an ABR lookup for the given ABN and records the verification outcome, flagging abn-unverified if the number cannot be confirmed."))
+
+  (action :aus-market-entry-compliance/evaluate-presence-obligation
+    (:target :aus-market-entry-compliance/PresenceObligation)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Runs the compliance check for a presence obligation and updates the lastEvaluatedAt timestamp and isMandatory status."))
+
+  (action :aus-market-entry-compliance/advance-market-entry-phase
+    (:target :aus-market-entry-compliance/MarketEntryPhase)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Transitions a phase from IN_PROGRESS to COMPLETED or BLOCKED based on governor evaluation and outstanding HARD flags."))
+
+  (action :aus-market-entry-compliance/record-governor-decision
+    (:target :aus-market-entry-compliance/ComplianceGovernorDecision)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Appends a new decision to the audit ledger with a cryptographic hash for tamper-evidence."))
+
+  (action :aus-market-entry-compliance/ingest-culture-catalog-entry
+    (:target :aus-market-entry-compliance/RegionalCultureEntry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Adds a new regional-culture catalog entry with mandatory source provenance; rejects entries without a verified sourceUrl."))
+
+)
