@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { MarketEntryPhase } from './MarketEntryPhase.js';
+import type { Iso3166AusSchemeEntry } from './Iso3166AusSchemeEntry.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -15,26 +15,34 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace PresenceObligation {
+export namespace Iso3166AusReceipt {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'description'
     | 'egressPermitted'
-    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isMandatory'
-    | 'lastEvaluatedAt'
-    | 'obligationCode'
-    | 'severity'
+    | 'ontologyVerificationState'
+    | 'receiptId'
+    | 'repositoryAnchorId'
+    | 'rootCid'
+    | 'schemeEntryId'
+    | 'storageBackend'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'verifiedAt';
 
   export interface Links {
-    readonly phases: MarketEntryPhase.ObjectSet;
+    readonly schemeEntry: $SingleLinkAccessor<Iso3166AusSchemeEntry>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -44,21 +52,9 @@ export namespace PresenceObligation {
     /**
      *   property status: active
      *
-     *   display name: 'Description'
-     */
-    readonly description: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'EntityId'
-     */
-    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -74,27 +70,39 @@ export namespace PresenceObligation {
     /**
      *   property status: active
      *
-     *   display name: 'IsMandatory'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isMandatory: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastEvaluatedAt'
+     *   display name: 'ReceiptId'
      */
-    readonly lastEvaluatedAt: $PropType['timestamp'] | undefined;
+    readonly receiptId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'ObligationCode'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly obligationCode: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'Severity'
+     *   display name: 'RootCid'
      */
-    readonly severity: $PropType['string'] | undefined;
+    readonly rootCid: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SchemeEntryId'
+     */
+    readonly schemeEntryId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StorageBackend'
+     */
+    readonly storageBackend: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -107,38 +115,44 @@ export namespace PresenceObligation {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'VerifiedAt'
+     */
+    readonly verifiedAt: $PropType['timestamp'] | undefined;
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<PresenceObligation, PresenceObligation.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<Iso3166AusReceipt, Iso3166AusReceipt.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof PresenceObligation.Props = keyof PresenceObligation.Props,
-  > = $Osdk.Instance<PresenceObligation, OPTIONS, K>;
+    K extends keyof Iso3166AusReceipt.Props = keyof Iso3166AusReceipt.Props,
+  > = $Osdk.Instance<Iso3166AusReceipt, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof PresenceObligation.Props = keyof PresenceObligation.Props,
+    K extends keyof Iso3166AusReceipt.Props = keyof Iso3166AusReceipt.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface PresenceObligation extends $ObjectTypeDefinition {
+export interface Iso3166AusReceipt extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'PresenceObligation';
-  primaryKeyApiName: 'entityId';
+  apiName: 'Iso3166AusReceipt';
+  primaryKeyApiName: 'receiptId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: PresenceObligation.ObjectSet;
-    props: PresenceObligation.Props;
-    linksType: PresenceObligation.Links;
-    strictProps: PresenceObligation.StrictProps;
-    requiredProps: 'entityId';
-    apiName: 'PresenceObligation';
-    description: 'A physical or operational presence requirement that an entity must satisfy to enter the Australian market.';
-    displayName: 'Presence Obligation';
+    objectSet: Iso3166AusReceipt.ObjectSet;
+    props: Iso3166AusReceipt.Props;
+    linksType: Iso3166AusReceipt.Links;
+    strictProps: Iso3166AusReceipt.StrictProps;
+    requiredProps: 'receiptId';
+    apiName: 'Iso3166AusReceipt';
+    description: 'Content-addressed CARv2 / B2 persistence receipt for ISO3166-AUS.';
+    displayName: 'ISO3166-AUS Yataverse Receipt';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -146,18 +160,24 @@ export interface PresenceObligation extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      phases: $ObjectMetadata.Link<MarketEntryPhase, true>;
+      schemeEntry: $ObjectMetadata.Link<Iso3166AusSchemeEntry, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'entityId';
+    primaryKeyApiName: 'receiptId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -167,21 +187,9 @@ export interface PresenceObligation extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'Description'
-       */
-      description: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'EntityId'
-       */
-      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -197,27 +205,39 @@ export interface PresenceObligation extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsMandatory'
+       *   display name: 'OntologyVerificationState'
        */
-      isMandatory: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastEvaluatedAt'
+       *   display name: 'ReceiptId'
        */
-      lastEvaluatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      receiptId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ObligationCode'
+       *   display name: 'RepositoryAnchorId'
        */
-      obligationCode: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Severity'
+       *   display name: 'RootCid'
        */
-      severity: $PropertyDef<'string', 'nullable', 'single'>;
+      rootCid: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SchemeEntryId'
+       */
+      schemeEntryId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StorageBackend'
+       */
+      storageBackend: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -230,22 +250,28 @@ export interface PresenceObligation extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'VerifiedAt'
+       */
+      verifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
     };
-    rid: 'ri.PresenceObligation';
+    rid: 'ri.Iso3166AusReceipt';
     status: 'ACTIVE';
-    titleProperty: 'entityId';
+    titleProperty: 'receiptId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const PresenceObligation = {
+export const Iso3166AusReceipt = {
   type: 'object',
-  apiName: 'PresenceObligation',
+  apiName: 'Iso3166AusReceipt',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'entityId',
+  primaryKeyApiName: 'receiptId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.PresenceObligation',
+    rid: 'ri.Iso3166AusReceipt',
   },
-} satisfies PresenceObligation & { internalDoNotUseMetadata: { rid: string } } as PresenceObligation;
+} satisfies Iso3166AusReceipt & { internalDoNotUseMetadata: { rid: string } } as Iso3166AusReceipt;
